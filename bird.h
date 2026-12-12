@@ -9,6 +9,7 @@
 
 #pragma once
 #include "position.h"
+#include "uiDraw.h"
 
 /**********************
  * BIRD
@@ -48,7 +49,7 @@ public:
    }
 
    // special functions
-   virtual void draw() = 0;
+   virtual void draw(ogstream& gout) = 0;
    virtual void advance() = 0;
 };
 
@@ -61,7 +62,7 @@ class Standard : public Bird
    friend class TestSkeet;
 public:
     Standard(double radius = 25.0, double speed = 5.0, int points = 10);
-    void draw();
+    void draw(ogstream& gout) override;
     void advance();
 };
 
@@ -74,7 +75,7 @@ class Floater : public Bird
    friend class TestSkeet;
 public:
     Floater(double radius = 30.0, double speed = 5.0, int points = 15);
-    void draw();
+    void draw(ogstream& gout) override;
     void advance();
 };
 
@@ -87,7 +88,7 @@ class Crazy : public Bird
    friend class TestSkeet;
 public:
     Crazy(double radius = 30.0, double speed = 4.5, int points = 30);
-    void draw();
+    void draw(ogstream& gout) override;
     void advance();
 };
 
@@ -99,7 +100,7 @@ class Sinker : public Bird
 {
 public:
     Sinker(double radius = 30.0, double speed = 4.5, int points = 20);
-    void draw();
+    void draw(ogstream& gout) override;
     void advance();
 };
 
@@ -113,14 +114,12 @@ class BirdFake : public Bird
 {
 public:
    BirdFake() : Bird() {}
-   void draw() override
+   void draw(ogstream& gout) override
    {
-      // If this is called the test should fail.
       assert(false);
    }
    void advance() override
    {
-      // If this is called the test should fail.
       assert(false);
    }
 };

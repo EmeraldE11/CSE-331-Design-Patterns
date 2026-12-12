@@ -9,6 +9,7 @@
 
 #pragma once
 #include "position.h"
+#include "uiDraw.h"
 
 /**********************
  * Effect: stuff that is not interactive
@@ -27,7 +28,7 @@ public:
     Effect(const Position & pt) : pt(pt), age(0.5) {}
     
     // draw it
-    virtual void render() const = 0;
+    virtual void render(ogstream& gout) const = 0;
     
     // move it forward with regards to inertia. Let it age
     virtual void fly() = 0;
@@ -53,7 +54,7 @@ public:
     Fragment(const Position & pt, const Velocity & v);
     
     // draw it
-    void render() const;
+    void render(ogstream& gout) const override;
     
     // move it forward with regards to inertia. Let it age
     void fly();
@@ -75,7 +76,7 @@ public:
     Streek(const Position & pt, Velocity v);
     
     // draw it
-    void render() const;
+    void render(ogstream& gout) const override;
     
     // move it forward with regards to inertia. Let it age
     void fly();
@@ -97,7 +98,7 @@ public:
     Exhaust(const Position & pt, Velocity v);
     
     // draw it
-    void render() const;
+    void render(ogstream& gout) const override;
     
     // move it forward with regards to inertia. Let it age
     void fly();
@@ -114,7 +115,7 @@ public:
     EffectDummy() : Effect(Position()) {}
 
     // render and fly are required by the interface; do nothing here.
-    void render() const override { assert(false); }
+    void render(ogstream& gout) const override{ assert(false); }
     void fly() override { assert(false); }
 
     // for tests, always report not dead

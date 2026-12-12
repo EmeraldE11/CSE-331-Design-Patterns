@@ -7,9 +7,10 @@
  *    Inert point values on the screen.
  ************************************************************************/
 
- #include "points.h"
- #include "random.h"
- #include <cassert>
+#include "points.h"
+#include "random.h"
+#include <cassert>
+#include <string>
 
 #ifdef __APPLE__
 #define GL_SILENCE_DEPRECATION
@@ -62,28 +63,30 @@ Points::Points(const Position & pt, int value)
  * POINTS SHOW
  * Draw a points value on the screen
  *********************************************/
-void Points::show() const
+void Points::show(ogstream& gout) const
 {
    if (value == 0)
       return;
 
-   void* pFont = GLUT_TEXT;
-
    // set the color
-   GLfloat red   = (GLfloat)((value <= 0.0 ? 1.0 : 0.0) * age);
-   GLfloat green = (GLfloat)((value <= 0.0 ? 0.0 : 1.0) * age);
-   GLfloat blue  = 0.0;
-   glColor3f(red, green, blue);
+   double red = (value <= 0 ? 1.0 : 0.0) * age;
+   double green = (value <= 0 ? 0.0 : 1.0) * age;
+   double blue = 0.0;
 
-   // specify the position
-   glRasterPos2f((GLfloat)pt.getX(), (GLfloat)pt.getY());
-
-   // draw the digits
+   // determine the digits
    int number = (value > 0 ? value : -value);
+   std::string text;
+
    if (number / 10 != 0)
-      glutBitmapCharacter(pFont, (char)(number / 10) + '0');
-   glutBitmapCharacter(pFont, (char)(number % 10) + '0');
+      text += (char)(number / 10 + '0');
+
+   text += (char)(number % 10 + '0');
+
+   // draw the points
+   gout.setPosition(pt);
+   gout.drawText(text, red, green, blue);
 }
+
 
 /*********************************************
  * POINTS UPDATE

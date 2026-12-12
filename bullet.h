@@ -11,6 +11,7 @@
 #include "position.h"
 #include "effect.h"
 #include "random.h"
+#include "uiDraw.h"
 #include <list>
 #include <cassert>
 
@@ -47,7 +48,7 @@ public:
 
    // special functions
    virtual void death(std::list<Bullet *> & bullets) {}
-   virtual void output() = 0;
+   virtual void output(ogstream& gout) = 0;
    virtual void input(bool isUp, bool isDown, bool isB) {}
    virtual void move(std::list<Effect*> &effects);
 
@@ -57,11 +58,7 @@ protected:
       return (pt.getX() < -radius || pt.getX() >= dimensions.getX() + radius ||
          pt.getY() < -radius || pt.getY() >= dimensions.getY() + radius);
    }
-   void drawLine(const Position& begin, const Position& end,
-                 double red = 1.0, double green = 1.0, double blue = 1.0) const;
-
-   void drawDot(const Position& point, double radius = 2.0,
-                double red = 1.0, double green = 1.0, double blue = 1.0) const;
+   
 };
 
 /*********************
@@ -74,7 +71,7 @@ class Pellet : public Bullet
 public:
    Pellet(double angle, double speed = 15.0) : Bullet(angle, speed, 1.0, 1) {}
 
-   void output();
+   void output(ogstream& gout) override;
 };
 
 /*********************
@@ -89,7 +86,7 @@ private:
 public:
    Bomb(double angle, double speed = 10.0) : Bullet(angle, speed, 4.0, 4), timeToDie(60) {}
 
-   void output();
+   void output(ogstream& gout) override;
    void move(std::list<Effect*> & effects);
    void death(std::list<Bullet *> & bullets);
 };
@@ -118,7 +115,7 @@ public:
       radius = 3.0;
    }
 
-   void output();  
+   void output(ogstream& gout) override;
    void move(std::list<Effect*> & effects);
 };
 
@@ -133,7 +130,7 @@ class Missile : public Bullet
 public:
    Missile(double angle, double speed = 10.0) : Bullet(angle, speed, 1.0, 3) {}
 
-   void output();
+   void output(ogstream& gout) override;
    void input(bool isUp, bool isDown, bool isB)
    {
       if (isUp)
@@ -152,10 +149,10 @@ public:
 class BulletFake : public Bullet
 {
 public:
-   BulletFake() : Bullet(0.0 /*angle*/, 0.0 /*speed*/, 1.0 /*radius*/, 0 /*value*/) {}
-   void output() override
+   BulletFake() : Bullet(0.0, 0.0, 1.0, 0) {}
+
+   void output(ogstream& gout) override
    {
-      // If this is called the test should fail.
       assert(false);
    }
 };

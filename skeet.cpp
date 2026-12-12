@@ -5,8 +5,10 @@
 
 #include <string>
 #include <sstream>
+#include <cmath>
 #include "skeet.h"
 #include "random.h"
+
 using namespace std;
 
 
@@ -124,138 +126,6 @@ void Skeet::animate()
          ++it;
 }
 
-/************************************************************************
- * DRAW Background
- * Fill in the background
- *  INPUT color   Background color
- *************************************************************************/
-void Skeet::drawBackground(double redBack, double greenBack, double blueBack) const
-{
-   glBegin(GL_TRIANGLE_FAN);
-
-   // two rectangles is the fastest way to fill the screen.
-   glColor3f((GLfloat)redBack /* red % */, (GLfloat)greenBack /* green % */, (GLfloat)blueBack /* blue % */);
-   glVertex2f((GLfloat)0.0, (GLfloat)0.0);
-   glVertex2f((GLfloat)dimensions.getX(), (GLfloat)0.0);
-   glVertex2f((GLfloat)dimensions.getX(), (GLfloat)dimensions.getY());
-   glVertex2f((GLfloat)0.0, (GLfloat)dimensions.getY());
-
-   glEnd();
-}
-
-/************************************************************************
- * DRAW Timer
- * Draw a large timer on the screen
- *  INPUT percent     Amount of time left
- *        Foreground  Foreground color
- *        Background  Background color
- *************************************************************************/
-void Skeet::drawTimer(double percent,
-                     double redFore, double greenFore, double blueFore,
-                     double redBack, double greenBack, double blueBack) const
-{
-   double radians;
-
-   GLfloat length = (GLfloat)dimensions.getX();
-   GLfloat half = length / (GLfloat)2.0;
-
-   // do the background stuff
-   drawBackground(redBack, greenBack, blueBack);
-
-   // foreground stuff
-   radians = percent * M_PI * 2.0;
-   GLfloat x_extent = half + length * (GLfloat)sin(radians);
-   GLfloat y_extent = half + length * (GLfloat)cos(radians);
-
-   // get read to draw the triangles
-   glBegin(GL_TRIANGLE_FAN);
-   glColor3f((GLfloat)redFore /* red % */, (GLfloat)greenFore /* green % */, (GLfloat)blueFore /* blue % */);
-   glVertex2f(half, half);
-
-   // fill in the triangles, one eight at a time
-   switch ((int)(percent * 8.0))
-   {
-   case 7: // 315 - 360
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      glVertex2f(length, 0.0);
-      glVertex2f(0.0, 0.0);
-      glVertex2f(0.0, length);
-      break;
-   case 6: // 270 - 315
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      glVertex2f(length, 0.0);
-      glVertex2f(0.0, 0.0);
-      glVertex2f(0.0, half);
-      break;
-   case 5: // 225 - 270
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      glVertex2f(length, 0.0);
-      glVertex2f(0.0, 0.0);
-      break;
-   case 4: // 180 - 225
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      glVertex2f(length, 0.0);
-      glVertex2f(half, 0.0);
-      break;
-   case 3: // 135 - 180
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      glVertex2f(length, half);
-      glVertex2f(length, 0.0);
-      break;
-   case 2: // 90 - 135 degrees
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      glVertex2f(length, half);
-      break;
-   case 1: // 45 - 90 degrees
-      glVertex2f(half, length);
-      glVertex2f(length, length);
-      break;
-   case 0: // 0 - 45 degrees
-      glVertex2f(half, length);
-      break;
-   }
-   glVertex2f(x_extent, y_extent);
-
-   // complete drawing
-   glEnd();
-
-   // draw the red line now
-   glBegin(GL_LINES);
-   glColor3f((GLfloat)0.6, (GLfloat)0.0, (GLfloat)0.0);
-   glVertex2f(half, half);
-   glVertex2f(x_extent, y_extent);
-   glColor3f((GLfloat)1.0 /* red % */, (GLfloat)1.0 /* green % */, (GLfloat)1.0 /* blue % */);
-   glEnd();
-}
-
-/*************************************************************************
- * DRAW TEXT
- * Draw text using a simple bitmap font
- *   INPUT  topLeft   The top left corner of the text
- *          text      The text to be displayed
- ************************************************************************/
-static void drawText(const Position& topLeft, const char* text) 
-{
-   void* pFont = GLUT_TEXT;
-   glColor3f((GLfloat)1.0 /* red % */, (GLfloat)1.0 /* green % */, (GLfloat)1.0 /* blue % */);
-
-   // prepare to output the text from the top-left corner
-   glRasterPos2f((GLfloat)topLeft.getX(), (GLfloat)topLeft.getY());
-
-   // loop through the text
-   for (const char* p = text; *p; p++)
-      glutBitmapCharacter(pFont, *p);
-}
-static void drawText(const Position & topLeft, const string & text)
-{
-   drawText(topLeft, text.c_str());
-}
 
 /************************
  * DRAW BULLSEYE
@@ -265,27 +135,25 @@ void Skeet::drawBullseye(double angle) const
 {
    // find where we are pointing
    double distance = dimensions.getX();
-   GLfloat x = (GLfloat)(dimensions.getX() - distance * cos(angle));
-   GLfloat y = (GLfloat)(distance * sin(angle));
+
+   float x = (float)(dimensions.getX() - distance * cos(angle));
+   float y = (float)(distance * sin(angle));
 
    // draw the crosshairs
-   glBegin(GL_LINES);
-   glColor3f((GLfloat)0.6, (GLfloat)0.6, (GLfloat)0.6);
+   gout.drawLine(Position(x - 10.0f, y),
+      Position(x + 10.0f, y),
+      0.6, 0.6, 0.6);
 
-   // Draw the actual lines
-   glVertex2f(x - (GLfloat)10.0, y);
-   glVertex2f(x + (GLfloat)10.0, y);
+   gout.drawLine(Position(x, y - 10.0f),
+      Position(x, y + 10.0f),
+      0.6, 0.6, 0.6);
 
-   glVertex2f(x, y - (GLfloat)10.0);
-   glVertex2f(x, y + (GLfloat)10.0);
-
-   glColor3f((GLfloat)0.2, (GLfloat)0.2, (GLfloat)0.2);
-   glVertex2f((GLfloat)dimensions.getX(), 0.0);
-   glVertex2f(x, y);
-
-   // Complete drawing
-   glEnd();
+   // draw the line from the gun
+   gout.drawLine(Position(dimensions.getX(), 0.0),
+      Position(x, y),
+      0.2, 0.2, 0.2);
 }
+
 
 /************************
  * SKEET DRAW LEVEL
@@ -294,30 +162,41 @@ void Skeet::drawBullseye(double angle) const
 void Skeet::drawLevel() const
 {
    // output the background
-   drawBackground(time.level() * .1, 0.0, 0.0);
-   
+   gout.drawBackground(dimensions, time.level() * .1, 0.0, 0.0);
+
    // draw the bullseye
    if (bullseye)
       drawBullseye(gun.getAngle());
 
    // output the gun
-   gun.display();
-         
+   gun.display(gout);
+
    // output the birds, bullets, and fragments
    for (auto& pts : points)
-      pts.show();
+      pts.show(gout);
+
    for (auto effect : effects)
-      effect->render();
+      effect->render(gout);
+
    for (auto bullet : bullets)
-      bullet->output();
+      bullet->output(gout);
+
    for (auto element : birds)
-      element->draw();
-   
+      element->draw(gout);
+
    // status
-   drawText(Position(10,                         dimensions.getY() - 30), score.getText()  );
-   drawText(Position(dimensions.getX() / 2 - 30, dimensions.getY() - 30), time.getText()   );
-   drawText(Position(dimensions.getX() - 110,    dimensions.getY() - 30), hitRatio.getText());
+   gout.setPosition(Position(10, dimensions.getY() - 30));
+   gout.drawText(score.getText());
+
+   gout.setPosition(Position(dimensions.getX() / 2 - 30,
+      dimensions.getY() - 30));
+   gout.drawText(time.getText());
+
+   gout.setPosition(Position(dimensions.getX() - 110,
+      dimensions.getY() - 30));
+   gout.drawText(hitRatio.getText());
 }
+
 
 /************************
  * SKEET DRAW STATUS
@@ -327,30 +206,37 @@ void Skeet::drawStatus() const
 {
    // output the text information
    ostringstream sout;
+
    if (time.isGameOver())
    {
       // draw the end of game message
-      drawText(Position(dimensions.getX() / 2 - 30, dimensions.getY() / 2 + 10),
-               "Game Over");
+      gout.setPosition(Position(dimensions.getX() / 2 - 30,
+         dimensions.getY() / 2 + 10));
+      gout.drawText("Game Over");
 
       // draw end of game status
-      drawText(Position(dimensions.getX() / 2 - 30, dimensions.getY() / 2 - 10),
-               score.getText());
+      gout.setPosition(Position(dimensions.getX() / 2 - 30,
+         dimensions.getY() / 2 - 10));
+      gout.drawText(score.getText());
    }
    else
    {
       // output the status timer
-      drawTimer(1.0 - time.percentLeft(),
-                     (time.level() - 0.0) * .1, 0.0, 0.0,
-                     (time.level() - 1.0) * .1, 0.0, 0.0);
+      gout.drawHourglass(dimensions,
+         1.0 - time.percentLeft(),
+         (time.level() - 0.0) * .1, 0.0, 0.0,
+         (time.level() - 1.0) * .1, 0.0, 0.0);
 
       // draw the message giving a countdown
       sout << "Level " << time.level()
-           << " begins in " << time.secondsLeft() << " seconds";
-      drawText(Position(dimensions.getX() / 2 - 110, dimensions.getY() / 2 - 10),
-         sout.str());
+         << " begins in " << time.secondsLeft() << " seconds";
+
+      gout.setPosition(Position(dimensions.getX() / 2 - 110,
+         dimensions.getY() / 2 - 10));
+      gout.drawText(sout.str());
    }
 }
+
 
 /************************
  * SKEET INTERACT

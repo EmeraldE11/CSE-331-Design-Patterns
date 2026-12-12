@@ -11,6 +11,7 @@
 #pragma once
 
 #include "position.h"
+#include "uiDraw.h"
 
  /*********************************************
   * POINTS
@@ -21,7 +22,7 @@ class Points
   friend class TestPoints;
 public:
    Points(const Position& pt, int value);
-   void show() const;
+   void show(ogstream& gout) const;
    void update();
    bool isDead() const {return age <= 0.0; }
 private:
